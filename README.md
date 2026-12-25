@@ -8,12 +8,24 @@ The combinational circuit accepts two 16-bit operands and a 3-bit opcode. Opcode
 
 Zero and negative describe the result. Carry reports unsigned carry for addition, no borrow for subtraction and the discarded bit for shifts. Overflow reports signed arithmetic overflow. For example, 0x7FFF + 1 produces 0x8000 with overflow set and carry clear.
 
-Run the [11 test vectors](alu/tb.sv) from the repository root in a Vivado command shell.
+### RTL schematic and waveforms
+
+[Zoomable Vivado RTL schematic](alu/results/rtl.pdf) · [Full XSim trace (VCD)](alu/results/trace.vcd)
+
+![Elaborated ALU datapath and flag logic](alu/results/rtl.png)
+
+![ALU outputs and flags across all eleven vectors](alu/results/waveform.png)
+
+Compare the first two intervals. At 0 ns, FFFF + 0001 wraps to zero and raises carry. At 1 ns, 7FFF + 0001 produces 8000 and raises signed overflow. Each vector lasts 1 ns. The spacing comes from the testbench and does not measure propagation delay.
+
+### Reproduce the simulation
+
+Run the [11 test vectors](alu/tb.sv) from the repository root in a Vivado command shell. The script writes trace.vcd in the working directory.
 
 ```sh
 xvlog -sv alu/alu16.v alu/tb.sv
-xelab tb -s check_alu
-xsim check_alu -runall
+xelab tb -debug typical -s check_alu
+xsim check_alu -tclbatch alu/results/trace.tcl
 ```
 
 Expected output is `PASS: 11 vectors`. Tested in Vivado Simulator 2025.2.
